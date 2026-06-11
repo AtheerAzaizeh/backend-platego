@@ -44,15 +44,14 @@ exports.createReportWithCoordinates = async (req, res ) => {
     if (!location?.number)
                       return res.status(400).json({ error: 'Street number is required' });
     // 2. Lookup coords
-    let coords;
-    try {
-      coords = await getCoordinates(location);
-    } catch (geoErr) {
-      console.error('Geocoding error:', geoErr);
-      return res
-        .status(502)
-        .json({ error: 'Failed to lookup coordinates', details: geoErr.message });
-    }
+    let coords = null;
+
+try {
+  coords = await getCoordinates(location);
+} catch (geoErr) {
+  console.error('Geocoding error:', geoErr.message);
+  coords = null;
+}
 
     // 3. Find car & owner
     const car = await Car.findOne({ plate });
