@@ -19,4 +19,12 @@ const userSchema = new mongoose.Schema({
 
 });
 
+// Never send the password hash to a client, including inside populated documents
+userSchema.set('toJSON', {
+  transform: (doc, ret) => {
+    delete ret.password;
+    return ret;
+  }
+});
+
 module.exports = mongoose.model('User', userSchema);

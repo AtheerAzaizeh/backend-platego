@@ -5,10 +5,10 @@ const bodyParser = require("body-parser");
 const mongoose = require("mongoose");
 const http = require("http");
 const socketio = require("socket.io");
-const allowedOrigin = process.env.FRONTEND_URL;
 
-// Load .env
+// Load .env before reading any setting from it
 dotenv.config();
+const allowedOrigin = process.env.FRONTEND_URL;
 
 const corsOptions = {
   origin: function (origin, callback) {

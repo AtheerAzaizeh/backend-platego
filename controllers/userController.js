@@ -27,7 +27,7 @@ exports.becomeVolunteer = async (req, res) => {
 // הבאת כל המשתמשים
 exports.getAllUsers = async (req, res) => {
     try {
-        const users = await User.find();
+        const users = await User.find().select('-password');
         res.json(users);
     } catch (err) {
         console.error('Error fetching users:', err);
@@ -70,14 +70,24 @@ exports.getMe = asyncHandler(async (req, res) => {
   }
 })
 
+// Fields a user may change in their own profile
+const EDITABLE_FIELDS = ['firstName', 'lastName', 'phoneNumber', 'email', 'address', 'img', 'notify'];
+
 exports.updateUser = async (req, res) => {
   console.log("🛠️ updateUser called for ID:", req.params.id);
+  if (req.user.id !== req.params.id) {
+    return res.status(403).json({ message: 'You can only update your own profile' });
+  }
+  const changes = {};
+  for (const field of EDITABLE_FIELDS) {
+    if (req.body[field] !== undefined) changes[field] = req.body[field];
+  }
   try {
     const updatedUser = await User.findByIdAndUpdate(
       req.params.id,
-      { $set: req.body },
+      { $set: changes },
       { new: true }
-    );
+    ).select('-password');
 
     if (!updatedUser) {
       console.log("❌ User not found");

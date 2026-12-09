@@ -49,7 +49,7 @@ exports.becomeVolunteer = async (req, res) => {
 
 exports.getAllVolunteers = async (req, res) => {
     try {
-        const volunteers = await User.find({ volunteerStatus: 'available' });
+        const volunteers = await User.find({ volunteerStatus: 'available' }).select('-password');
         res.json(volunteers);
     } catch (err) {
         console.error('Error fetching volunteers:', err);

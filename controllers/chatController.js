@@ -42,7 +42,7 @@ exports.getUserChats = async (req, res) => {
 
     const chats = await Chat.find({ participants: userId })
       .populate("car")
-      .populate("participants")
+      .populate("participants", "-password")
       .lean();
 
     const chatIds = chats.map((chat) => chat._id);
